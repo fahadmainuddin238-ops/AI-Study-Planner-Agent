@@ -1,0 +1,27 @@
+{
+    "available_hours_per_day": 3.0,
+    "study_goal": "Pass all finals and maintain a 3.8 GPA",
+    "subjects": [
+        {
+            "id": "ds-101",
+            "name": "Data Structures & Algorithms",
+            "exam_date": "2026-06-13",
+            "difficulty": 4,
+            "study_hours_completed": 12.5
+        },
+        {
+            "id": "arch-202",
+            "name": "Computer Architecture",
+            "exam_date": "2026-06-18",
+            "difficulty": 5,
+            "study_hours_completed": 8.0
+        },
+        {
+            "id": "disc-303",
+            "name": "Discrete Mathematics",
+            "exam_date": "2026-06-10",
+            "difficulty": 3,
+            "study_hours_completed": 20.0
+        }
+    ]
+}

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Study Planner Agent - Dashboard</title>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <i class="fa-solid fa-brain neon-text-blue"></i>
+                <div class="logo-text">
+                    <h1>Antigravity</h1>
+                    <span>Study Planner Agent</span>
+                </div>
+            </div>
+            
+            <div class="nav-links">
+                <a href="#" class="active"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+                <a href="#planner-section"><i class="fa-solid fa-calendar-days"></i> Study Schedules</a>
+                <a href="#progress-section"><i class="fa-solid fa-circle-check"></i> Study Progress</a>
+                <a href="#analytics-section"><i class="fa-solid fa-chart-pie"></i> Visual Analytics</a>
+            </div>
+            
+            <div class="agent-branding">
+                <div class="agent-avatar">
+                    <div class="avatar-glow"></div>
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <div class="agent-meta">
+                    <h4>Planner-Agent v1.0</h4>
+                    <p class="status-online"><span class="status-dot"></span> Active (Observe State)</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <h2>AI Study Agent Dashboard</h2>
+                    <p class="subtitle">Agentic scheduling based on deadlines, available study hours, and exam urgency.</p>
+                </div>
+                <div class="header-actions">
+                    <button id="btn-trigger-agent" class="btn btn-primary btn-glow">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Trigger Agent Action
+                    </button>
+                    <div class="dropdown">
+                        <button class="btn btn-secondary dropdown-toggle" id="btn-export-dropdown">
+                            <i class="fa-solid fa-download"></i> Export Schedule <i class="fa-solid fa-chevron-down icon-small"></i>
+                        </button>
+                        <div class="dropdown-content">
+                            <a href="/api/export/txt" target="_blank"><i class="fa-solid fa-file-lines"></i> Export to TXT</a>
+                            <a href="/api/export/json" target="_blank"><i class="fa-solid fa-file-code"></i> Export to JSON</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Stats Bar -->
+            <section class="stats-grid">
+                <!-- Stat Card 1 -->
+                <div class="stat-card border-neon-blue">
+                    <div class="stat-icon bg-blue-glow">
+                        <i class="fa-solid fa-heart-pulse"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Readiness Health Score</span>
+                        <div class="stat-value-container">
+                            <h3 id="stat-health-score">--</h3>
+                            <span id="stat-health-status" class="badge bg-green">--</span>
+                        </div>
+                        <div class="health-bar-container">
+                            <div id="stat-health-bar" class="health-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Stat Card 2 -->
+                <div class="stat-card border-neon-purple">
+                    <div class="stat-icon bg-purple-glow">
+                        <i class="fa-solid fa-book-open"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Total Subjects</span>
+                        <h3 id="stat-total-subjects">0</h3>
+                        <p class="stat-subtext" id="stat-avg-difficulty">Avg Difficulty: --/5</p>
+                    </div>
+                </div>
+                
+                <!-- Stat Card 3 -->
+                <div class="stat-card border-neon-orange">
+                    <div class="stat-icon bg-orange-glow">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Total Study Required</span>
+                        <h3 id="stat-total-hours">--h</h3>
+                        <p class="stat-subtext" id="stat-completed-hours">Completed: --h (--%)</p>
+                    </div>
+                </div>
+
+                <!-- Stat Card 4 -->
+                <div class="stat-card border-neon-green">
+                    <div class="stat-icon bg-green-glow">
+                        <i class="fa-solid fa-hourglass-half"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Next Exam Countdown</span>
+                        <h3 id="stat-next-exam-days">-- Days</h3>
+                        <p class="stat-subtext" id="stat-next-exam-name">Next up: --</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Primary Workspace Grid -->
+            <div class="workspace-grid">
+                <!-- LEFT COLUMN: Forms, Settings & Agent Logs -->
+                <div class="workspace-left">
+                    
+                    <!-- Goal & Settings Card -->
+                    <div class="card glass-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-sliders"></i> Agent parameters</h3>
+                        </div>
+                        <div class="card-body">
+                            <form id="form-settings" class="settings-form">
+                                <div class="form-group">
+                                    <label for="input-study-goal">Primary Academic Goal</label>
+                                    <input type="text" id="input-study-goal" placeholder="e.g. Pass all finals with A grades">
+                                </div>
+                                <div class="form-group">
+                                    <label for="input-available-hours">Daily Study Time Limit (Hours)</label>
+                                    <div class="range-container">
+                                        <input type="range" id="input-available-hours" min="0.5" max="10" step="0.5" value="3.0">
+                                        <span id="range-val-hours" class="range-bubble">3.0 hrs</span>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-secondary btn-full"><i class="fa-solid fa-save"></i> Save Settings</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Add Subject Card -->
+                    <div class="card glass-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-square-plus"></i> Add New Subject</h3>
+                        </div>
+                        <div class="card-body">
+                            <form id="form-add-subject" class="subject-form">
+                                <div class="form-group">
+                                    <label for="subject-name">Subject Name</label>
+                                    <input type="text" id="subject-name" required placeholder="e.g. Operating Systems">
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="subject-exam-date">Exam Date</label>
+                                        <input type="date" id="subject-exam-date" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="subject-difficulty">Difficulty (1-5)</label>
+                                        <select id="subject-difficulty" required>
+                                            <option value="1">1 - Very Easy</option>
+                                            <option value="2">2 - Easy</option>
+                                            <option value="3" selected>3 - Moderate</option>
+                                            <option value="4">4 - Hard</option>
+                                            <option value="5">5 - Complex</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-secondary btn-full"><i class="fa-solid fa-plus"></i> Add Subject</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- AI Agent Workflow Log Terminal -->
+                    <div class="card terminal-card glass-card">
+                        <div class="card-header">
+                            <div class="terminal-dots">
+                                <span class="dot red"></span>
+                                <span class="dot yellow"></span>
+                                <span class="dot green"></span>
+                            </div>
+                            <h3><i class="fa-solid fa-terminal"></i> AI Agent Stage Terminal</h3>
+                            <span class="pulse-indicator"></span>
+                        </div>
+                        <div class="terminal-tabs">
+                            <button class="tab-btn active" data-tab="tab-observe">OBSERVE</button>
+                            <button class="tab-btn" data-tab="tab-think">THINK</button>
+                            <button class="tab-btn" data-tab="tab-act">ACT</button>
+                        </div>
+                        <div class="terminal-body jetbrains-mono">
+                            <div id="tab-observe" class="terminal-tab-content active">
+                                <p class="text-mute">// Waiting for Agent Observation log initialization...</p>
+                            </div>
+                            <div id="tab-think" class="terminal-tab-content">
+                                <p class="text-mute">// Waiting for Agent Thought process analysis...</p>
+                            </div>
+                            <div id="tab-act" class="terminal-tab-content">
+                                <p class="text-mute">// Waiting for Agent Action triggers...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: Generated Plans, Schedules & Progress -->
+                <div class="workspace-right">
+                    
+                    <!-- Daily Study Plan -->
+                    <div id="planner-section" class="card glass-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-calendar-day neon-text-blue"></i> Daily Study Plan (Hours Allocation)</h3>
+                            <span class="date-badge" id="daily-plan-date">Today</span>
+                        </div>
+                        <div class="card-body">
+                            <div id="daily-plan-container" class="daily-plan-list">
+                                <!-- Dynamically populated list of subjects and allocated study hours -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Weekly Timetable -->
+                    <div class="card glass-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-calendar-week neon-text-purple"></i> Weekly Study Timetable</h3>
+                        </div>
+                        <div class="card-body table-responsive">
+                            <table class="weekly-table" id="weekly-schedule-table">
+                                <thead>
+                                    <tr id="weekly-table-header">
+                                        <th>Day</th>
+                                        <!-- Dynamic subject headers go here -->
+                                        <th>Total Study Hours</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="weekly-table-body">
+                                    <!-- Dynamic rows go here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Subject Progress Tracking & Hours Logging -->
+                    <div id="progress-section" class="card glass-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-circle-notch neon-text-orange"></i> Study Progress & Activity Tracker</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="progress-tracker-container" class="progress-list">
+                                <!-- Dynamic subjects list with complete details, delete button, and hours addition buttons -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Agent Recommendations Alert Box -->
+                    <div class="card recommendation-card glass-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-lightbulb neon-text-yellow"></i> AI Agent Recommendations & Warning System</h3>
+                        </div>
+                        <div class="card-body">
+                            <ul id="recommendation-list" class="rec-list">
+                                <!-- Dynamic items -->
+                            </ul>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ANALYTICS SECTION: Charts -->
+            <section id="analytics-section" class="charts-area">
+                <div class="charts-header">
+                    <h2><i class="fa-solid fa-chart-column"></i> Study Analytics & Visual Insights</h2>
+                    <p class="subtitle">Charts mapping priority, allocations, and deadlines.</p>
+                </div>
+                <div class="charts-grid">
+                    <!-- Chart 1: Subject Priorities -->
+                    <div class="chart-card glass-card">
+                        <div class="chart-title">Subject Priorities (1-10 Scale)</div>
+                        <div class="chart-container">
+                            <canvas id="chart-priorities"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Chart 2: Hours Distribution -->
+                    <div class="chart-card glass-card">
+                        <div class="chart-title">Study Hours Distribution</div>
+                        <div class="chart-container">
+                            <canvas id="chart-hours-distribution"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Chart 3: Deadline Urgency -->
+                    <div class="chart-card glass-card">
+                        <div class="chart-title">Exam Urgency (Bubble Map: X=Days left, Y=Difficulty, Size=Priority)</div>
+                        <div class="chart-container">
+                            <canvas id="chart-urgency"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Alert / Toast Banner Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Custom JavaScript Dashboard -->
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

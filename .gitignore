@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.ipynb_checkpoints/
+.vscode/
+.idea/
+instance/
+.pytest_cache/
+.DS_Store
+reports/*.txt
+reports/*.json
